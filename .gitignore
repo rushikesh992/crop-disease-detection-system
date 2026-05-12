@@ -12,13 +12,15 @@ ENV/
 .ipynb_checkpoints/
 
 # Data / model artifacts (common)
-*.xlsx
-*.csv
-*.json
 *.pkl
 *.pt
 *.bin
 *.npy
+
+# Local datasets (keep out of git by default)
+dataset/*.json
+dataset/*.xlsx
+dataset/*.csv
 
 # OS
 Thumbs.db

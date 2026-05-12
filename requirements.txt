@@ -1,0 +1,10 @@
+sentence-transformers
+faiss-cpu
+lime
+seaborn
+openpyxl
+numpy
+pandas
+matplotlib
+scikit-learn
+torch

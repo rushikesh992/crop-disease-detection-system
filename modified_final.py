@@ -7,10 +7,11 @@ Original file is located at
     https://colab.research.google.com/drive/1Muc2-gikoroX56refroTHJMrjR2pqZXW
 """
 
-# ================================
-# INSTALL (Colab)
-# ================================
-!pip install sentence-transformers faiss-cpu lime seaborn openpyxl -q
+"""Crop Disease Detection System (local script).
+
+This file was originally exported from Colab.
+The Colab-only `!pip install ...` line has been removed; use `requirements.txt` instead.
+"""
 
 # ================================
 # IMPORTS
@@ -30,8 +31,8 @@ from lime.lime_text import LimeTextExplainer
 # ================================
 # CONFIG
 # ================================
-DATASET_PATH = "PlantVillage_train_prompts.json"
-PESTICIDE_PATH = "pesticide dataset (2).xlsx"
+DATASET_PATH = "dataset/PlantVillage_train_prompts.json"
+PESTICIDE_PATH = "dataset/pesticide dataset (2).xlsx"
 
 CROP_LIST = ["tomato", "apple", "corn", "grape", "pepper", "potato"]
 
@@ -412,49 +413,55 @@ def explain(query):
 # ================================
 # FINAL INTERACTIVE LOOP (POLISHED)
 # ================================
-print("\n🌿 Crop Disease Detection System Ready!")
-print("Type 'exit' to quit\n")
+def main():
+    global index, labels
 
-while True:
-    query = input("Enter crop symptoms: ")
+    print("\n🌿 Crop Disease Detection System Ready!")
+    print("Type 'exit' to quit\n")
 
-    if query.lower() == "exit":
-        print("\n👋 Exiting system...")
-        break
+    # Ensure we have a fresh index for interactive use
+    index, labels = build_index(primary_model)
 
-    start = time.time()
-    results = predict(primary_model, index, labels, query)
-    elapsed = time.time() - start
+    while True:
+        query = input("Enter crop symptoms: ")
 
-    print("\n🔍 Prediction Results:")
+        if query.lower() == "exit":
+            print("\n👋 Exiting system...")
+            break
 
-    if not results:
-        print("❌ No disease detected above threshold")
-        print("="*60)
-        continue
+        start = time.time()
+        results = predict(primary_model, index, labels, query)
+        elapsed = time.time() - start
 
-    # ✅ Clean Top-K display
-    for i, r in enumerate(results, 1):
-        print(f"  {i}. {r['disease'].title()}  →  Confidence: {r['confidence']:.4f}")
+        print("\n🔍 Prediction Results:")
 
-    best = results[0]
+        if not results:
+            print("❌ No disease detected above threshold")
+            print("=" * 60)
+            continue
 
-    # ✅ Pesticide
-    pesticide, method = get_pesticide(best["disease"])
+        for i, r in enumerate(results, 1):
+            print(f"  {i}. {r['disease'].title()}  →  Confidence: {r['confidence']:.4f}")
 
-    print("\n💊 Pesticide Recommendation:")
-    print(f"  • Pesticide: {pesticide}")
-    print(f"  • Method:\n    {method}")
+        best = results[0]
 
-    # ✅ LIME (clean formatting)
-    print("\n🧠 Key Symptoms Influencing Prediction:")
-    try:
-        keywords = explain(query)
-        for k in keywords:
-            print("   ", k)
-    except:
-        print("   ⚠️ LIME explanation unavailable")
+        pesticide, method = get_pesticide(best["disease"])
 
-    # ✅ Time
-    print(f"\n⏱ Response Time: {elapsed:.4f} sec")
-    print("="*60)
+        print("\n💊 Pesticide Recommendation:")
+        print(f"  • Pesticide: {pesticide}")
+        print(f"  • Method:\n    {method}")
+
+        print("\n🧠 Key Symptoms Influencing Prediction:")
+        try:
+            keywords = explain(query)
+            for k in keywords:
+                print("   ", k)
+        except:
+            print("   ⚠️ LIME explanation unavailable")
+
+        print(f"\n⏱ Response Time: {elapsed:.4f} sec")
+        print("=" * 60)
+
+
+if __name__ == "__main__":
+    main()
