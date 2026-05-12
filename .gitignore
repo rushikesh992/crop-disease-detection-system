@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Jupyter/Colab artifacts
+.ipynb_checkpoints/
+
+# Data / model artifacts (common)
+*.xlsx
+*.csv
+*.json
+*.pkl
+*.pt
+*.bin
+*.npy
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
